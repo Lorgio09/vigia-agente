@@ -156,3 +156,34 @@ si algo cambia, actualizar esta sección en el mismo PR.
   comprobar que las salidas no incluyan rutas absolutas de la máquina local.
 - No afirmar métricas que no se hayan medido: las cifras del plan son
   estimaciones, no resultados del proyecto.
+
+## Proyecto final individual: agente de IA (Lorgio)
+
+Este repositorio es el **fork individual de Lorgio** (`Lorgio09/vigia-agente`),
+no el del grupo. Todo lo anterior describe Vigía, el proyecto base del primer
+parcial. Desde aquí, el trabajo es el proyecto final, que es **individual**:
+un agente de IA que usa la API de Vigía como herramienta.
+
+- **Base:** `ary10220/Security`, commit `0bd75` de `main` (remoto `upstream`).
+  Lo anterior a ese commit es del grupo; lo posterior, de Lorgio.
+- **Enunciado:** caso de uso, acceso desde la web, un LLM que decide entre
+  pedir información, ejecutar una herramienta o responder, validación,
+  límite de llamadas y registro. Al menos 2 patrones agénticos, 5 casos de
+  prueba (válida con el modelo, otra ruta, incompleta, fuera de alcance,
+  fallo del servicio), informe y defensa de 2 minutos.
+- **Diseño:** `docs/agente/diseno.md`. Caso de uso: revisión de grabaciones.
+  Patrones: Router y especialistas (7) y Human in the loop (9).
+- **LLM:** `qwen2.5:7b`, local con Ollama (`http://localhost:11434`). Si la
+  terminal no reconoce `ollama`: `$env:Path += ";$env:LOCALAPPDATA\Programs\Ollama"`.
+- **Python:** se usa el `.venv` de `../Security` (la carpeta del repo del grupo).
+
+### Estado (actualizar al avanzar)
+- Hecho: diseño y etapa 2, herramientas (`agent/tools.py`, 15 tests en
+  `tests/test_agent_tools.py`), probadas contra la API real.
+- Bloqueo: falta `artifacts/model_mobilenet_lstm.pt` (Diego lo tiene; la
+  carpeta `modelos_entrenados` del Drive está vacía). Sin él, `/predict`
+  responde 503, que sirve para la prueba de fallo del servicio.
+- Siguiente: etapa 3, el agente (`agent/agent.py`: router con Ollama,
+  decisión pedir/ejecutar/responder y pausa de aprobación humana), luego
+  registro JSON, endpoint `POST /agent`, pestaña en la web, pruebas e informe.
+- Los commits los hace Lorgio: el docente evalúa el historial de autoría.
