@@ -255,3 +255,8 @@ frontend/.npm-cache/
 # Registros del agente (proyecto final): se generan en cada ejecucion.
 # Los de los casos de prueba se copian a docs/agente/pruebas/.
 logs/
+
+# MLflow (fase MLOps): base de datos y artefactos locales de las corridas.
+mlflow.db
+mlruns/
+artifacts/mlops/
