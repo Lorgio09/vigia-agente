@@ -210,8 +210,15 @@ un agente de IA que usa la API de Vigía como herramienta.
   Los 5 pasan (7 dic 2026). El caso 1 además compara los tramos con `/predict`
   directo y verifica el registro tras aprobar. El clip usado es de RWF-2000
   `train`: prueba el flujo, no la exactitud.
-- Pendiente: `npm install` en `frontend/` y probar la pestaña Asistente en el
-  navegador (no se compiló nunca); capturas de los 5 casos para el informe.
-- Siguiente: etapa 7, informe (diagrama, justificación de patrones, matriz de
-  pruebas, declaración de uso de IA) y README de instalación.
+- Pendiente: probar la pestaña Asistente en el navegador (compila, pero nadie
+  la abrió todavía) y sacar capturas de los 5 casos para el informe.
+- Hecho: etapa 7, `docs/agente/informe.md` (base y autoría, caso de uso,
+  diagrama mermaid, patrones, matriz, limitaciones, declaración de uso de IA)
+  y sección del proyecto final al inicio de `README.md` (instalación y
+  ejecución). El frontend compila (`npm run build`) y pasa `npm test`.
+- Nota de historial: los cambios de etapa 6 en `diseno.md` y `CLAUDE.md`
+  quedaron en `c697a` y `35f9c`, con mensajes de la etapa 5 (comandos
+  repetidos). Ya estaban subidos; no se reescribió el historial.
+- Hecho: etapa 8, guion de la defensa y preguntas probables, fuera del repo
+  (`../Guion_defensa_agente.md`): es material de estudio, no se entrega.
 - Los commits los hace Lorgio: el docente evalúa el historial de autoría.
