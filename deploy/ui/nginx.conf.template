@@ -1,0 +1,20 @@
+# nginx sirve la pagina y redirige /api/ a la API. API_URL se completa al
+# arrancar el contenedor (la imagen oficial de nginx procesa los *.template
+# con envsubst): en docker compose es http://api:8000 y en Kubernetes
+# http://vigia-api:8000, el nombre del Service.
+server {
+    listen 80;
+
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+    }
+
+    location /api/ {
+        proxy_pass ${API_URL}/;
+        # Mismo limite que valida la API: videos de hasta 100 MB.
+        client_max_body_size 100m;
+        # Un video de 2 minutos en CPU puede tardar; el default de 60 s corta antes.
+        proxy_read_timeout 180s;
+    }
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · consumo del modelo desplegado</title>
+<!--
+  Interfaz mínima (fase MLOps): sube un video, lo manda a la API desplegada y
+  muestra el veredicto y los tramos. Las llamadas van a /api/..., que nginx
+  redirige al servicio de la API dentro de Docker o Kubernetes; por eso no
+  hace falta CORS ni saber la dirección real de la API.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; color: #18241d; background: #f5f5ed; }
+  h1 { margin: 0 0 4px; } .muted { color: #576559; font-size: .9rem; }
+  .card { background: #fff; border: 1px solid #cbd2c7; border-radius: 12px; padding: 16px; margin: 16px 0; }
+  button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 0; background: #365d39; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .verdict { font-size: 1.6rem; font-weight: 700; } .suspicious { color: #c0392b; } .normal { color: #2e7d4f; }
+  table { width: 100%; border-collapse: collapse; } td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid #e3e7e1; }
+  .bar { height: 10px; background: #e3e7e1; border-radius: 5px; } .bar span { display: block; height: 100%; border-radius: 5px; background: #365d39; }
+  .hot .bar span { background: #c0392b; } .error { color: #c0392b; }
+</style>
+</head>
+<body>
+  <h1>Vigía</h1>
+  <p class="muted">Clasificador de peleas en video · modelo servido desde Kubernetes</p>
+
+  <div class="card">
+    <strong>Modelo desplegado</strong>
+    <p id="model" class="muted">Consultando…</p>
+  </div>
+
+  <form id="form" class="card">
+    <p><input id="file" type="file" accept=".mp4,.avi,.mov" required></p>
+    <p><label>Umbral: <input id="threshold" type="number" min="0" max="1" step="0.05" value="0.5"></label></p>
+    <button id="send" type="submit">Analizar</button>
+    <p id="status" class="muted"></p>
+  </form>
+
+  <div id="result" class="card" hidden></div>
+
+<script>
+// Muestra qué versión del registro de MLflow está respondiendo (trazabilidad).
+async function loadModelInfo() {
+  const el = document.getElementById('model')
+  try {
+    const [health, info] = await Promise.all([
+      fetch('/api/health').then(r => r.json()),
+      fetch('/api/model_info').then(r => r.ok ? r.json() : null),
+    ])
+    el.textContent = info
+      ? `${info.modelo} v${info.version} · corrida ${info.corrida} · exactitud de test ${(info.test_accuracy * 100).toFixed(1)} % · commit ${String(info.git_commit).slice(0, 7)} · ${health.device}`
+      : `${health.model} (${health.model_loaded ? 'cargado' : 'sin pesos'}), sin datos de MLflow`
+  } catch {
+    el.textContent = 'No se pudo conectar con la API.'
+    el.className = 'error'
+  }
+}
+
+// Envía el video a POST /predict y dibuja el resultado.
+async function analyze(event) {
+  event.preventDefault()
+  const send = document.getElementById('send')
+  const status = document.getElementById('status')
+  const body = new FormData()
+  body.append('file', document.getElementById('file').files[0])
+  body.append('threshold', document.getElementById('threshold').value)
+  send.disabled = true
+  status.textContent = 'Analizando…'
+  status.className = 'muted'
+  try {
+    const response = await fetch('/api/predict', { method: 'POST', body })
+    const data = await response.json()
+    if (!response.ok) throw new Error(data.detail || `Error ${response.status}`)
+    show(data)
+    status.textContent = ''
+  } catch (cause) {
+    status.textContent = cause.message
+    status.className = 'error'
+  } finally {
+    send.disabled = false
+  }
+}
+
+function show(data) {
+  const rows = data.timeline.map(seg => `
+    <tr class="${seg.score >= data.threshold ? 'hot' : ''}">
+      <td>${seg.start.toFixed(1)}–${seg.end.toFixed(1)} s</td>
+      <td style="width:55%"><div class="bar"><span style="width:${(seg.score * 100).toFixed(1)}%"></span></div></td>
+      <td>${(seg.score * 100).toFixed(1)} %</td>
+    </tr>`).join('')
+  const result = document.getElementById('result')
+  result.innerHTML = `
+    <div class="verdict ${data.verdict}">${data.verdict === 'suspicious' ? 'SOSPECHOSO' : 'NORMAL'}</div>
+    <p class="muted">Confianza ${(data.confidence * 100).toFixed(1)} % · umbral ${data.threshold} · ${data.video_duration} s · modelo ${data.model}</p>
+    <table><thead><tr><th>Tramo</th><th>Probabilidad de pelea</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="muted">Es una sugerencia para revisar la grabación, no una prueba.</p>`
+  result.hidden = false
+}
+
+document.getElementById('form').addEventListener('submit', analyze)
+loadModelInfo()
+</script>
+</body>
+</html>
