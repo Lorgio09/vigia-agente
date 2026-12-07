@@ -3,6 +3,9 @@
 
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
+// Servicio del agente (proyecto final): corre aparte, en agent/server.py.
+export const AGENT_URL = import.meta.env.VITE_AGENT_URL ?? 'http://localhost:8001'
+
 export const MAX_UPLOAD_MB = 100 // PROVISIONAL: debe coincidir con la validacion del backend
 export const ACCEPTED_TYPES = ['video/mp4']
 

@@ -1,0 +1,28 @@
+# Prueba local de las dos imagenes antes de Kubernetes.
+# Desde la raiz del repo:
+#   docker compose -f deploy/docker-compose.yml up --build
+# y abrir http://localhost:8080
+services:
+  vigia-api:
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile
+    image: vigia-api:v1
+    # Python en vez de curl: la imagen slim no trae curl.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      retries: 6
+
+  vigia-ui:
+    build:
+      context: ..
+      dockerfile: deploy/ui.Dockerfile
+    image: vigia-ui:v1
+    environment:
+      API_URL: http://vigia-api:8000
+    ports:
+      - "8080:80"
+    depends_on:
+      vigia-api:
+        condition: service_healthy

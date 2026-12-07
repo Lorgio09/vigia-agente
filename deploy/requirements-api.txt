@@ -1,0 +1,11 @@
+# Dependencias de la imagen de la API (deploy/api.Dockerfile). Solo lo que la
+# API importa: sin jupyter, matplotlib ni pytest, para que la imagen pese menos.
+# torch y torchvision se instalan aparte, desde el indice de CPU de PyTorch.
+opencv-python-headless==4.10.0.84
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.5.0
+tqdm==4.66.4
+fastapi==0.111.0
+uvicorn==0.30.1
+python-multipart==0.0.9

@@ -5,6 +5,88 @@ sistema que analiza fragmentos de video de cámaras de seguridad y clasifica
 si contienen comportamiento sospechoso (peleas, forcejeos, asaltos) o
 actividad normal.
 
+## Proyecto final individual: agente de revisión de grabaciones
+
+Este repositorio es el **fork individual de Lorgio (P2)**. Tiene dos partes:
+el agente (esta sección) y la fase MLOps (sección siguiente). Sobre Vigía agrega un
+agente de IA: un LLM local decide si pedir información, llamar a la API de
+Vigía o responder, y pide aprobación humana antes de registrar un incidente.
+
+- **Versión base:** `ary10220/Security`, commit `0bd7507` (3 nov 2026). Lo
+  posterior es del proyecto final: `git log --oneline 0bd7507..HEAD`.
+- **Informe:** [`docs/agente/informe.md`](docs/agente/informe.md). Diseño:
+  [`docs/agente/diseno.md`](docs/agente/diseno.md). Pruebas:
+  [`docs/agente/pruebas/resultados.md`](docs/agente/pruebas/resultados.md).
+
+### Instalación y ejecución
+
+Requisitos: Python 3.10–3.12, Node 20+ y [Ollama](https://ollama.com).
+
+```bash
+# 1. Python (desde la raíz del repo)
+python -m venv .venv
+.venv\Scripts\activate            # Linux / macOS: source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. Pesos entrenados: no están en git. Copiar a artifacts/
+#    model_mobilenet_lstm.pt, model_interior.pt y model_exterior.pt
+#    (carpeta modelos_entrenados del Drive del grupo).
+
+# 3. LLM local
+ollama pull qwen2.5:7b
+
+# 4. Frontend
+cd frontend && npm install && cd ..
+```
+
+Levantar los tres servicios, cada uno en su terminal (Ollama ya corre solo):
+
+```bash
+uvicorn api.main:app --port 8000          # API de Vigía
+uvicorn agent.server:app --port 8001      # servicio del agente
+cd frontend && npm run dev                # web: http://localhost:5173/#asistente
+```
+
+Pruebas:
+
+```bash
+pytest tests/test_agent_tools.py tests/test_agent.py tests/test_run_log.py tests/test_agent_server.py
+cd frontend && npm test
+python -m scripts.casos_agente --video <clip.avi>            # casos 1-4, API encendida
+python -m scripts.casos_agente --video <clip.avi> --casos 5  # caso 5, API apagada
+```
+
+Sin la web: `python -m agent "revisa este video" --video <clip.avi>`.
+
+## Proyecto final individual: fase MLOps
+
+Entrenamiento trazado en MLflow, data drift y concept drift, despliegue con
+Docker y Kubernetes y una UI sencilla. Informe:
+[`docs/mlops/informe.md`](docs/mlops/informe.md). Cifras:
+[`docs/mlops/resultados.md`](docs/mlops/resultados.md).
+
+Requisitos extra: `pip install -r requirements-mlops.txt` y Docker Desktop con
+Kubernetes activado.
+
+```bash
+# Entrenar y registrar en MLflow (experimento y modelo vigia-peleas)
+python -m mlops.train --dataset-path <rwf2000> --model mobilenet_lstm --run-name mobilenet_lstm-cpu-300
+mlflow ui --backend-store-uri sqlite:///mlflow.db          # http://localhost:5000
+
+# Drift sobre una versión del registro
+python -m mlops.data_drift --dataset-path <rwf2000> --model-version 1
+python -m mlops.concept_drift --dataset-path <rwf2000> --model-version 1
+
+# Exportar la versión, construir las imágenes y desplegar
+python -m mlops.export_model --version 1
+docker build -f deploy/api.Dockerfile -t vigia-api:v1 .
+docker build -f deploy/ui.Dockerfile -t vigia-ui:v1 .
+kubectl apply -f deploy/k8s/vigia.yaml                    # UI en http://localhost:30080
+```
+
+Prueba local sin Kubernetes: `docker compose -f deploy/docker-compose.yml up --build`
+(UI en http://localhost:8080). Tests: `pytest tests/test_mlops_*.py`.
+
 ## Stack
 
 - **Modelo:** MobileNetV2 pre-entrenado (ImageNet) como extractor de

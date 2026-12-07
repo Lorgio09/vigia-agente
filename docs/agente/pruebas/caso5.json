@@ -1,0 +1,68 @@
+{
+  "run_id": "20261207-104838-6ab0e0",
+  "llm": "qwen2.5:7b",
+  "estado": "error",
+  "ruta": "analizar_video",
+  "mensaje": "No pude conectarme con el servicio de prediccion. Verifica que la API de Vigia este encendida.",
+  "datos": [],
+  "propuesta": null,
+  "eventos": [
+    {
+      "t": "2026-12-07T14:48:38.494+00:00",
+      "tipo": "entrada",
+      "mensaje": "Revisa este video",
+      "video": {
+        "nombre": "_2RYnSFPD_U_0.avi",
+        "bytes": 11154124,
+        "sha256": "caeef629dc9b4347f153e2d81b4f66bd0c93ba0637fa0635f4ba92d4603342f3"
+      }
+    },
+    {
+      "t": "2026-12-07T14:48:41.770+00:00",
+      "tipo": "router",
+      "intento": 1,
+      "crudo": "{\"ruta\": \"analizar_video\", \"motivo\": \"el usuario quiere que se revise un video\"}",
+      "validado": {
+        "ruta": "analizar_video",
+        "motivo": "el usuario quiere que se revise un video"
+      }
+    },
+    {
+      "t": "2026-12-07T14:48:44.590+00:00",
+      "tipo": "decision",
+      "intento": 1,
+      "crudo": "{\"accion\": \"ejecutar\", \"mensaje\": \"\", \"herramienta\": \"analizar_video\", \"argumentos\": {\"modo\": \"peleas\", \"umbral\": 0.5, \"inicio_s\": null, \"fin_s\": null}}",
+      "validado": {
+        "accion": "ejecutar",
+        "herramienta": "analizar_video",
+        "argumentos": {
+          "modo": "peleas",
+          "umbral": 0.5,
+          "inicio_s": null,
+          "fin_s": null
+        },
+        "mensaje": ""
+      }
+    },
+    {
+      "t": "2026-12-07T14:48:46.635+00:00",
+      "tipo": "herramienta",
+      "nombre": "analizar_video",
+      "argumentos": {
+        "modo": "peleas",
+        "umbral": 0.5,
+        "inicio_s": null,
+        "fin_s": null
+      },
+      "error": "servicio_no_disponible",
+      "detalle": "No pude conectarme con el servicio de prediccion. Verifica que la API de Vigia este encendida."
+    },
+    {
+      "t": "2026-12-07T14:48:46.635+00:00",
+      "tipo": "respuesta",
+      "estado": "error",
+      "mensaje": "No pude conectarme con el servicio de prediccion. Verifica que la API de Vigia este encendida.",
+      "tipo_error": "servicio_no_disponible"
+    }
+  ]
+}

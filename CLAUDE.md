@@ -156,3 +156,115 @@ si algo cambia, actualizar esta sección en el mismo PR.
   comprobar que las salidas no incluyan rutas absolutas de la máquina local.
 - No afirmar métricas que no se hayan medido: las cifras del plan son
   estimaciones, no resultados del proyecto.
+
+## Proyecto final individual: agente de IA (Lorgio)
+
+Este repositorio es el **fork individual de Lorgio** (`Lorgio09/vigia-agente`),
+no el del grupo. Todo lo anterior describe Vigía, el proyecto base del primer
+parcial. Desde aquí, el trabajo es el proyecto final, que es **individual**:
+un agente de IA que usa la API de Vigía como herramienta.
+
+- **Base:** `ary10220/Security`, commit `0bd75` de `main` (remoto `upstream`).
+  Lo anterior a ese commit es del grupo; lo posterior, de Lorgio.
+- **Enunciado:** caso de uso, acceso desde la web, un LLM que decide entre
+  pedir información, ejecutar una herramienta o responder, validación,
+  límite de llamadas y registro. Al menos 2 patrones agénticos, 5 casos de
+  prueba (válida con el modelo, otra ruta, incompleta, fuera de alcance,
+  fallo del servicio), informe y defensa de 2 minutos.
+- **Diseño:** `docs/agente/diseno.md`. Caso de uso: revisión de grabaciones.
+  Patrones: Router y especialistas (7) y Human in the loop (9).
+- **LLM:** `qwen2.5:7b`, local con Ollama (`http://localhost:11434`). Si la
+  terminal no reconoce `ollama`: `$env:Path += ";$env:LOCALAPPDATA\Programs\Ollama"`.
+- **Python:** se usa el `.venv` de `../Security` (la carpeta del repo del grupo).
+
+### Estado (actualizar al avanzar)
+- Hecho: diseño y etapa 2, herramientas (`agent/tools.py`, 15 tests en
+  `tests/test_agent_tools.py`), probadas contra la API real.
+- Modelos: Diego pasó `model_mobilenet_lstm.pt` (corrida GPU),
+  `model_interior.pt` y `model_exterior.pt` (no se sabe si son de la corrida
+  GPU: comprobarlo exige los videos de test de ASHEN). Van en `artifacts/`,
+  nunca se commitean. Con ellos la API carga los tres modos y `analizar_video`
+  funciona de punta a punta. Para la prueba de fallo del servicio basta con
+  apagar la API.
+- Hecho: etapa 3, el agente. `agent/llm.py` (Ollama con salida JSON por
+  esquema, temperatura 0 y semilla 42), `agent/agent.py` (validación, router,
+  especialistas con pedir_info/ejecutar/responder, pausa de aprobación y
+  `resolve_approval`), `agent/__main__.py` (`python -m agent "..." --video x`),
+  15 tests en `tests/test_agent.py` con un LLM falso. Los 5 escenarios del
+  diseño se probaron con qwen2.5:7b y la API real (5–23 s cada uno).
+- Hecho: etapa 4, registro. `agent/run_log.py` guarda cada ejecución en
+  `logs/runs/<run_id>.json` (video por nombre y SHA-256, sin rutas locales).
+  `approve_run` aplica la decisión humana leyendo la propuesta del registro y
+  la anota como evento `decision_humana`. 7 tests en `tests/test_run_log.py`.
+  `logs/` está en `.gitignore`.
+- Hecho: etapa 5, web. `agent/server.py` es un servicio aparte (puerto 8001:
+  `uvicorn agent.server:app --port 8001`) con `POST /agent`,
+  `GET /agent/runs/{id}` y `POST /agent/runs/{id}/decision`; llama a la API
+  de Vigía (8000) por HTTP, así el caso 5 se prueba apagando solo la API.
+  8 tests en `tests/test_agent_server.py`. Frontend: pestaña
+  `tabs/AsistenteTab.vue`, `composables/useAgent.js`, `lib/agent.js` (con
+  `agent.test.js`) y `AGENT_URL` en `config.js`. `api/` no se tocó.
+- Hecho: etapa 6, pruebas. `scripts/casos_agente.py` corre los 5 casos por
+  HTTP contra el agente, comprueba ruta, estado y tipo de error, y guarda
+  `docs/agente/pruebas/caso1..5.json`, `resultados.json` y `resultados.md`.
+  Los 5 pasan (7 dic 2026). El caso 1 además compara los tramos con `/predict`
+  directo y verifica el registro tras aprobar. El clip usado es de RWF-2000
+  `train`: prueba el flujo, no la exactitud.
+- Pendiente: probar la pestaña Asistente en el navegador (compila, pero nadie
+  la abrió todavía) y sacar capturas de los 5 casos para el informe.
+- Hecho: etapa 7, `docs/agente/informe.md` (base y autoría, caso de uso,
+  diagrama mermaid, patrones, matriz, limitaciones, declaración de uso de IA)
+  y sección del proyecto final al inicio de `README.md` (instalación y
+  ejecución). El frontend compila (`npm run build`) y pasa `npm test`.
+- Nota de historial: los cambios de etapa 6 en `diseno.md` y `CLAUDE.md`
+  quedaron en `c697a` y `35f9c`, con mensajes de la etapa 5 (comandos
+  repetidos). Ya estaban subidos; no se reescribió el historial.
+- Hecho: etapa 8, guion de la defensa y preguntas probables, fuera del repo
+  (`../Guion_defensa_agente.md`): es material de estudio, no se entrega.
+
+### Fase MLOps (pedido del docente, 7 dic 2026)
+
+El docente pidió: entrenamiento del modelo, despliegue con Docker y
+Kubernetes, trazabilidad en MLflow, un ejemplo de data drift y uno de concept
+drift, y consumo con una UI sencilla. Decisiones de Lorgio: va en este fork
+(rama `feat/mlops`, sale de `feat/agente-diseno`), el agente queda como extra
+y se entrena en CPU con un subconjunto.
+
+- **Datos:** copia parcial de RWF-2000 de Ariany en
+  `../Security/data/raw/rwf2000_ariany` (1348 clips de train, 333 de val).
+- **Dependencias:** `requirements-mlops.txt` (MLflow 2.22.5 y SQLAlchemy < 2.1,
+  porque 2.1 rompe MLflow 2.22). Instaladas en `../Security/.venv`.
+- **Hecho, M1:** `mlops/train.py` reutiliza `scripts/train_local_cpu.py` y
+  registra en MLflow (`sqlite:///mlflow.db`, experimento y modelo
+  `vigia-peleas`) parámetros, métricas por época, test, artefactos (matriz,
+  curva, log, `particiones.csv` con hash), commit de git y `git_sucio`, y el
+  modelo con firma. 4 tests en `tests/test_mlops_train.py`. Guarda fuera de
+  `artifacts/model_*.pt` para no pisar el modelo GPU del agente. Una corrida
+  de 300/100 clips tarda unos 15 min en CPU (~0,5 s por clip).
+- **Ojo con los datos:** de los 1681 archivos de `rwf2000_ariany`, 1281 pesan
+  0 bytes. Solo están los 400 clips que elige la semilla 42 (300 train, 100
+  val), así que entrenamiento y test usan clips reales. Cualquier script que
+  recorra todo `val/` tiene que saltar los vacíos.
+- **Hecho, M1–M6 (7 dic 2026).** Resultados y cifras en
+  `docs/mlops/resultados.md`. Registro: v1 `mobilenet_lstm` (64 %, desplegada),
+  v2 `mobilenet_baseline` (66 %, `git_sucio=true`).
+  - M2 `mlops/data_drift.py`: KS + PSI sobre 5 características, escenarios
+    control / cámara nocturna / baja resolución (simulados). El PSI da > 0,2
+    hasta en el control con 100 clips: decidir con KS.
+  - M3 `mlops/concept_drift.py`: DDM sobre el flujo de 100 clips de val con
+    cambio de etiqueta en el clip 50; warning en 51, drift en 79; KS no ve
+    nada en las entradas.
+  - M4 `mlops/export_model.py` (registro → `deploy/model/`), `deploy/api.Dockerfile`,
+    `deploy/ui.Dockerfile`, `deploy/docker-compose.yml`, `.dockerignore`.
+    `GET /model_info` en `api/main.py` (único cambio a la API del grupo).
+  - M5 `deploy/k8s/vigia.yaml`: namespace `vigia`, API 2 réplicas con probes,
+    UI NodePort 30080. Autorreparación probada borrando un pod.
+  - M6 `deploy/ui/index.html`: página única, muestra la versión desplegada.
+  - 17 tests en `tests/test_mlops_*.py`.
+- **Hecho, M7:** `docs/mlops/informe.md` (pedido → implementación, diagrama,
+  trazabilidad, drifts, despliegue, reproducción, limitaciones, uso de IA),
+  sección MLOps en `README.md` y guion fuera del repo
+  (`../Guion_defensa_mlops.md`).
+- **Para la demo:** Docker Desktop encendido, `kubectl -n vigia get pods`,
+  `mlflow ui --backend-store-uri sqlite:///mlflow.db`, UI en localhost:30080.
+- Los commits los hace Lorgio: el docente evalúa el historial de autoría.

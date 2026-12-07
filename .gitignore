@@ -251,3 +251,14 @@ frontend/.npm-cache/
 
 # El frontend tiene su propio src/lib (no es la carpeta lib/ de Python)
 !frontend/src/lib/
+
+# Registros del agente (proyecto final): se generan en cada ejecucion.
+# Los de los casos de prueba se copian a docs/agente/pruebas/.
+logs/
+
+# MLflow (fase MLOps): base de datos y artefactos locales de las corridas.
+mlflow.db
+mlruns/
+artifacts/mlops/
+# Modelo exportado de MLflow para la imagen de Docker (lleva un .pt).
+deploy/model/

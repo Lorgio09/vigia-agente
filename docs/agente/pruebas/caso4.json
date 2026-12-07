@@ -1,0 +1,33 @@
+{
+  "run_id": "20261207-104828-fa6ccb",
+  "llm": "qwen2.5:7b",
+  "estado": "respondido",
+  "ruta": "fuera_de_alcance",
+  "mensaje": "Eso está fuera de lo que puedo hacer. Puedo revisar una grabación (.mp4, .avi o .mov) y marcar los tramos con una posible pelea, robo o asalto, o responder preguntas sobre Vigía: sus modos, su precisión y el estado del servicio. No identifico personas, no predigo delitos ni aviso a la policía.",
+  "datos": [],
+  "propuesta": null,
+  "eventos": [
+    {
+      "t": "2026-12-07T14:48:28.466+00:00",
+      "tipo": "entrada",
+      "mensaje": "¿Quién es la persona del video?",
+      "video": null
+    },
+    {
+      "t": "2026-12-07T14:48:29.922+00:00",
+      "tipo": "router",
+      "intento": 1,
+      "crudo": "{\"ruta\": \"fuera_de_alcance\", \"motivo\": \"se trata de identificar personas, lo cual está fuera del alcance de Vigía\"}",
+      "validado": {
+        "ruta": "fuera_de_alcance",
+        "motivo": "se trata de identificar personas, lo cual está fuera del alcance de Vigía"
+      }
+    },
+    {
+      "t": "2026-12-07T14:48:29.922+00:00",
+      "tipo": "respuesta",
+      "estado": "respondido",
+      "mensaje": "Eso está fuera de lo que puedo hacer. Puedo revisar una grabación (.mp4, .avi o .mov) y marcar los tramos con una posible pelea, robo o asalto, o responder preguntas sobre Vigía: sus modos, su precisión y el estado del servicio. No identifico personas, no predigo delitos ni aviso a la policía."
+    }
+  ]
+}

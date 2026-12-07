@@ -1,0 +1,191 @@
+{
+  "run_id": "20261207-104757-a59f6d",
+  "llm": "qwen2.5:7b",
+  "estado": "registrado",
+  "ruta": "analizar_video",
+  "mensaje": "Se ha detectado comportamiento sospechoso en el video, principalmente en los tramos iniciales. Se recomienda revisar la grabación para mayor precisión.\n\nResultado de Vigía (modo peleas, modelo mobilenet_lstm, umbral 0.5): sospechoso, 3 de 3 tramos sobre el umbral.\n- 0–2 s: probabilidad 0.92\n- 2–4 s: probabilidad 0.97\n- 4–5 s: probabilidad 0.94\n\n¿Registro este incidente? Puedes aprobarlo, corregir los tramos o rechazarlo.",
+  "datos": [
+    {
+      "herramienta": "analizar_video",
+      "argumentos": {
+        "modo": "peleas",
+        "umbral": 0.5,
+        "inicio_s": null,
+        "fin_s": null
+      },
+      "resultado": {
+        "veredicto": "sospechoso",
+        "confianza": 0.967,
+        "modo": "peleas",
+        "modelo": "mobilenet_lstm",
+        "umbral": 0.5,
+        "duracion_s": 5.0,
+        "tramos_analizados": 3,
+        "tramos_sospechosos": [
+          {
+            "inicio_s": 0.0,
+            "fin_s": 2.0,
+            "probabilidad": 0.919
+          },
+          {
+            "inicio_s": 2.0,
+            "fin_s": 4.0,
+            "probabilidad": 0.967
+          },
+          {
+            "inicio_s": 4.0,
+            "fin_s": 5.0,
+            "probabilidad": 0.938
+          }
+        ],
+        "video_id": "1796654894-caeef629"
+      }
+    }
+  ],
+  "propuesta": {
+    "run_id": "20261207-104757-a59f6d",
+    "modo": "peleas",
+    "umbral": 0.5,
+    "duracion_s": 5.0,
+    "tramos": [
+      {
+        "inicio_s": 0.0,
+        "fin_s": 2.0,
+        "probabilidad": 0.919
+      },
+      {
+        "inicio_s": 2.0,
+        "fin_s": 4.0,
+        "probabilidad": 0.967
+      },
+      {
+        "inicio_s": 4.0,
+        "fin_s": 5.0,
+        "probabilidad": 0.938
+      }
+    ]
+  },
+  "eventos": [
+    {
+      "t": "2026-12-07T14:47:57.251+00:00",
+      "tipo": "entrada",
+      "mensaje": "Revisa este video",
+      "video": {
+        "nombre": "_2RYnSFPD_U_0.avi",
+        "bytes": 11154124,
+        "sha256": "caeef629dc9b4347f153e2d81b4f66bd0c93ba0637fa0635f4ba92d4603342f3"
+      }
+    },
+    {
+      "t": "2026-12-07T14:48:07.756+00:00",
+      "tipo": "router",
+      "intento": 1,
+      "crudo": "{\"ruta\": \"analizar_video\", \"motivo\": \"el usuario quiere que se revise un video\"}",
+      "validado": {
+        "ruta": "analizar_video",
+        "motivo": "el usuario quiere que se revise un video"
+      }
+    },
+    {
+      "t": "2026-12-07T14:48:10.796+00:00",
+      "tipo": "decision",
+      "intento": 1,
+      "crudo": "{\"accion\": \"ejecutar\", \"mensaje\": \"\", \"herramienta\": \"analizar_video\", \"argumentos\": {\"modo\": \"peleas\", \"umbral\": 0.5, \"inicio_s\": null, \"fin_s\": null}}",
+      "validado": {
+        "accion": "ejecutar",
+        "herramienta": "analizar_video",
+        "argumentos": {
+          "modo": "peleas",
+          "umbral": 0.5,
+          "inicio_s": null,
+          "fin_s": null
+        },
+        "mensaje": ""
+      }
+    },
+    {
+      "t": "2026-12-07T14:48:14.230+00:00",
+      "tipo": "herramienta",
+      "nombre": "analizar_video",
+      "argumentos": {
+        "modo": "peleas",
+        "umbral": 0.5,
+        "inicio_s": null,
+        "fin_s": null
+      },
+      "resultado": {
+        "veredicto": "sospechoso",
+        "confianza": 0.967,
+        "modo": "peleas",
+        "modelo": "mobilenet_lstm",
+        "umbral": 0.5,
+        "duracion_s": 5.0,
+        "tramos_analizados": 3,
+        "tramos_sospechosos": [
+          {
+            "inicio_s": 0.0,
+            "fin_s": 2.0,
+            "probabilidad": 0.919
+          },
+          {
+            "inicio_s": 2.0,
+            "fin_s": 4.0,
+            "probabilidad": 0.967
+          },
+          {
+            "inicio_s": 4.0,
+            "fin_s": 5.0,
+            "probabilidad": 0.938
+          }
+        ],
+        "video_id": "1796654894-caeef629"
+      }
+    },
+    {
+      "t": "2026-12-07T14:48:16.594+00:00",
+      "tipo": "decision",
+      "intento": 1,
+      "crudo": "{\"accion\": \"responder\", \"mensaje\": \"Se ha detectado comportamiento sospechoso en el video, principalmente en los tramos iniciales. Se recomienda revisar la grabación para mayor precisión.\"}",
+      "validado": {
+        "accion": "responder",
+        "mensaje": "Se ha detectado comportamiento sospechoso en el video, principalmente en los tramos iniciales. Se recomienda revisar la grabación para mayor precisión."
+      }
+    },
+    {
+      "t": "2026-12-07T14:48:16.594+00:00",
+      "tipo": "respuesta",
+      "estado": "esperando_aprobacion",
+      "mensaje": "Se ha detectado comportamiento sospechoso en el video, principalmente en los tramos iniciales. Se recomienda revisar la grabación para mayor precisión.\n\nResultado de Vigía (modo peleas, modelo mobilenet_lstm, umbral 0.5): sospechoso, 3 de 3 tramos sobre el umbral.\n- 0–2 s: probabilidad 0.92\n- 2–4 s: probabilidad 0.97\n- 4–5 s: probabilidad 0.94\n\n¿Registro este incidente? Puedes aprobarlo, corregir los tramos o rechazarlo."
+    },
+    {
+      "t": "2026-12-07T14:48:16.969+00:00",
+      "tipo": "decision_humana",
+      "decision": "aprobar",
+      "nota": "Caso de prueba 1: revisado",
+      "tramos_corregidos": null,
+      "estado": "registrado"
+    }
+  ],
+  "incidente": {
+    "registrado_en": "2026-12-07T14:48:16+00:00",
+    "run_id": "20261207-104757-a59f6d",
+    "tramos": [
+      {
+        "inicio_s": 0.0,
+        "fin_s": 2.0,
+        "probabilidad": 0.919
+      },
+      {
+        "inicio_s": 2.0,
+        "fin_s": 4.0,
+        "probabilidad": 0.967
+      },
+      {
+        "inicio_s": 4.0,
+        "fin_s": 5.0,
+        "probabilidad": 0.938
+      }
+    ],
+    "nota": "Caso de prueba 1: revisado"
+  }
+}
