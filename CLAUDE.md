@@ -192,7 +192,11 @@ un agente de IA que usa la API de Vigía como herramienta.
   `resolve_approval`), `agent/__main__.py` (`python -m agent "..." --video x`),
   15 tests en `tests/test_agent.py` con un LLM falso. Los 5 escenarios del
   diseño se probaron con qwen2.5:7b y la API real (5–23 s cada uno).
-- Siguiente: etapa 4, guardar `eventos` en `logs/runs/<run_id>.json` y leer de
-  ahí la propuesta al aprobar; luego `POST /agent`, pestaña en la web, pruebas
-  e informe.
+- Hecho: etapa 4, registro. `agent/run_log.py` guarda cada ejecución en
+  `logs/runs/<run_id>.json` (video por nombre y SHA-256, sin rutas locales).
+  `approve_run` aplica la decisión humana leyendo la propuesta del registro y
+  la anota como evento `decision_humana`. 7 tests en `tests/test_run_log.py`.
+  `logs/` está en `.gitignore`.
+- Siguiente: etapa 5, `POST /agent` y `POST /agent/{run_id}/decision` en la
+  API, y la pestaña "Asistente" en la web; luego pruebas e informe.
 - Los commits los hace Lorgio: el docente evalúa el historial de autoría.
