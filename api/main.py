@@ -148,6 +148,19 @@ def metrics(model: str | None = Query(None, description="Modelo evaluado.")) -> 
     return report
 
 
+@app.get("/model_info")
+def model_info() -> dict:
+    """Procedencia del modelo desplegado: version de MLflow, corrida y commit.
+
+    Lo escribe mlops/export_model.py al preparar la imagen de Docker (fase
+    MLOps). 404 si el modelo no se exporto desde MLflow, por ejemplo en local.
+    """
+    path = model_loader.ARTIFACTS_DIR / "modelo_desplegado.json"
+    if not path.is_file():
+        raise HTTPException(404, "Sin procedencia: el modelo no se exportó desde MLflow.")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 @app.get("/modes")
 def modes() -> list[dict]:
     """Expone los tres modos y habilita solo los evaluados y cargables."""
