@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from agent.agent import ReviewAgent, resolve_approval
+from agent.agent import ReviewAgent, approve_run
 from agent.llm import OllamaChat
 from agent.tools import ToolError, VigiaTools
 
@@ -31,9 +31,11 @@ def main() -> None:
         print(json.dumps(result.eventos, ensure_ascii=False, indent=2))
     print(f"[{result.estado} · ruta {result.ruta} · run {result.run_id}]")
     print(result.mensaje)
+    print(f"Registro: logs/runs/{result.run_id}.json")
 
-    proposal = result.propuesta
-    while proposal:
+    # La decision se aplica sobre el registro guardado, como lo hara la web.
+    pending = result.estado == "esperando_aprobacion"
+    while pending:
         choice = input("\naprobar / corregir / rechazar > ").strip().lower()
         segments = None
         if choice == "corregir":
@@ -43,12 +45,12 @@ def main() -> None:
                         for part in text.split(",") if part.strip()]
         note = input("nota > ") if choice == "aprobar" else ""
         try:
-            out = resolve_approval(proposal, choice, VigiaTools(), segments, note)
+            out = approve_run(result.run_id, choice, VigiaTools(), segments, note)
         except ToolError as exc:
             print(exc.user_message)
             continue
         print(out["mensaje"])
-        proposal = out.get("propuesta")
+        pending = out["estado"] == "esperando_aprobacion"
 
 
 if __name__ == "__main__":
