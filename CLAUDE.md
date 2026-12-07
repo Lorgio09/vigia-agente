@@ -221,4 +221,28 @@ un agente de IA que usa la API de Vigía como herramienta.
   repetidos). Ya estaban subidos; no se reescribió el historial.
 - Hecho: etapa 8, guion de la defensa y preguntas probables, fuera del repo
   (`../Guion_defensa_agente.md`): es material de estudio, no se entrega.
+
+### Fase MLOps (pedido del docente, 7 dic 2026)
+
+El docente pidió: entrenamiento del modelo, despliegue con Docker y
+Kubernetes, trazabilidad en MLflow, un ejemplo de data drift y uno de concept
+drift, y consumo con una UI sencilla. Decisiones de Lorgio: va en este fork
+(rama `feat/mlops`, sale de `feat/agente-diseno`), el agente queda como extra
+y se entrena en CPU con un subconjunto.
+
+- **Datos:** copia parcial de RWF-2000 de Ariany en
+  `../Security/data/raw/rwf2000_ariany` (1348 clips de train, 333 de val).
+- **Dependencias:** `requirements-mlops.txt` (MLflow 2.22.5 y SQLAlchemy < 2.1,
+  porque 2.1 rompe MLflow 2.22). Instaladas en `../Security/.venv`.
+- **Hecho, M1:** `mlops/train.py` reutiliza `scripts/train_local_cpu.py` y
+  registra en MLflow (`sqlite:///mlflow.db`, experimento y modelo
+  `vigia-peleas`) parámetros, métricas por época, test, artefactos (matriz,
+  curva, log, `particiones.csv` con hash), commit de git y `git_sucio`, y el
+  modelo con firma. 4 tests en `tests/test_mlops_train.py`. Guarda fuera de
+  `artifacts/model_*.pt` para no pisar el modelo GPU del agente. Una corrida
+  de 300/100 clips tarda unos 15 min en CPU (~0,5 s por clip).
+- **Pendiente:** M1 corridas reales (commitear antes, así `git_sucio=false`),
+  M2 data drift, M3 concept drift (ambos simulados y presentados así), M4
+  Docker, M5 Kubernetes de Docker Desktop (Lorgio lo activa), M6 UI sencilla,
+  M7 informe y defensa.
 - Los commits los hace Lorgio: el docente evalúa el historial de autoría.
