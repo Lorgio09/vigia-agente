@@ -1,0 +1,16 @@
+# Docker solo necesita src/, api/, deploy/ y el modelo exportado. Todo lo
+# demas se excluye para que el contexto de build sea chico y no se copien
+# datos, entornos ni secretos por accidente.
+.git
+.venv
+**/__pycache__
+data/
+artifacts/
+mlruns/
+mlflow.db
+logs/
+notebooks/
+frontend/
+docs/
+tests/
+*.log

@@ -260,3 +260,5 @@ logs/
 mlflow.db
 mlruns/
 artifacts/mlops/
+# Modelo exportado de MLflow para la imagen de Docker (lleva un .pt).
+deploy/model/
