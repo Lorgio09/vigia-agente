@@ -204,6 +204,14 @@ un agente de IA que usa la API de Vigía como herramienta.
   8 tests en `tests/test_agent_server.py`. Frontend: pestaña
   `tabs/AsistenteTab.vue`, `composables/useAgent.js`, `lib/agent.js` (con
   `agent.test.js`) y `AGENT_URL` en `config.js`. `api/` no se tocó.
-- Siguiente: etapa 6, correr los 5 casos de prueba desde la web y copiar sus
-  registros a `docs/agente/pruebas/`; luego informe y defensa.
+- Hecho: etapa 6, pruebas. `scripts/casos_agente.py` corre los 5 casos por
+  HTTP contra el agente, comprueba ruta, estado y tipo de error, y guarda
+  `docs/agente/pruebas/caso1..5.json`, `resultados.json` y `resultados.md`.
+  Los 5 pasan (7 dic 2026). El caso 1 además compara los tramos con `/predict`
+  directo y verifica el registro tras aprobar. El clip usado es de RWF-2000
+  `train`: prueba el flujo, no la exactitud.
+- Pendiente: `npm install` en `frontend/` y probar la pestaña Asistente en el
+  navegador (no se compiló nunca); capturas de los 5 casos para el informe.
+- Siguiente: etapa 7, informe (diagrama, justificación de patrones, matriz de
+  pruebas, declaración de uso de IA) y README de instalación.
 - Los commits los hace Lorgio: el docente evalúa el historial de autoría.
