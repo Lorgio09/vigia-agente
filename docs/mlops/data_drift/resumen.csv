@@ -1,0 +1,4 @@
+escenario,con_drift,exactitud,p_fight_media
+control,ninguna,0.64,0.5213767930865287
+camara_nocturna,"brillo, contraste, nitidez, movimiento",0.66,0.5095871657133102
+baja_resolucion,"nitidez, alto_px",0.63,0.5150180080533028
