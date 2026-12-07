@@ -1,0 +1,5 @@
+# Dependencias extra de la fase MLOps (proyecto final de Lorgio), ademas de
+# requirements.txt. Instalar con: pip install -r requirements-mlops.txt
+mlflow==2.22.5
+# MLflow 2.22 no funciona con SQLAlchemy 2.1 (quito FallbackAsyncAdaptedQueuePool).
+sqlalchemy>=2.0,<2.1
