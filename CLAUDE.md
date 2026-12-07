@@ -180,10 +180,19 @@ un agente de IA que usa la API de Vigía como herramienta.
 ### Estado (actualizar al avanzar)
 - Hecho: diseño y etapa 2, herramientas (`agent/tools.py`, 15 tests en
   `tests/test_agent_tools.py`), probadas contra la API real.
-- Bloqueo: falta `artifacts/model_mobilenet_lstm.pt` (Diego lo tiene; la
-  carpeta `modelos_entrenados` del Drive está vacía). Sin él, `/predict`
-  responde 503, que sirve para la prueba de fallo del servicio.
-- Siguiente: etapa 3, el agente (`agent/agent.py`: router con Ollama,
-  decisión pedir/ejecutar/responder y pausa de aprobación humana), luego
-  registro JSON, endpoint `POST /agent`, pestaña en la web, pruebas e informe.
+- Modelos: Diego pasó `model_mobilenet_lstm.pt` (corrida GPU),
+  `model_interior.pt` y `model_exterior.pt` (no se sabe si son de la corrida
+  GPU: comprobarlo exige los videos de test de ASHEN). Van en `artifacts/`,
+  nunca se commitean. Con ellos la API carga los tres modos y `analizar_video`
+  funciona de punta a punta. Para la prueba de fallo del servicio basta con
+  apagar la API.
+- Hecho: etapa 3, el agente. `agent/llm.py` (Ollama con salida JSON por
+  esquema, temperatura 0 y semilla 42), `agent/agent.py` (validación, router,
+  especialistas con pedir_info/ejecutar/responder, pausa de aprobación y
+  `resolve_approval`), `agent/__main__.py` (`python -m agent "..." --video x`),
+  15 tests en `tests/test_agent.py` con un LLM falso. Los 5 escenarios del
+  diseño se probaron con qwen2.5:7b y la API real (5–23 s cada uno).
+- Siguiente: etapa 4, guardar `eventos` en `logs/runs/<run_id>.json` y leer de
+  ahí la propuesta al aprobar; luego `POST /agent`, pestaña en la web, pruebas
+  e informe.
 - Los commits los hace Lorgio: el docente evalúa el historial de autoría.
