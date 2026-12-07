@@ -241,8 +241,25 @@ y se entrena en CPU con un subconjunto.
   modelo con firma. 4 tests en `tests/test_mlops_train.py`. Guarda fuera de
   `artifacts/model_*.pt` para no pisar el modelo GPU del agente. Una corrida
   de 300/100 clips tarda unos 15 min en CPU (~0,5 s por clip).
-- **Pendiente:** M1 corridas reales (commitear antes, así `git_sucio=false`),
-  M2 data drift, M3 concept drift (ambos simulados y presentados así), M4
-  Docker, M5 Kubernetes de Docker Desktop (Lorgio lo activa), M6 UI sencilla,
-  M7 informe y defensa.
+- **Ojo con los datos:** de los 1681 archivos de `rwf2000_ariany`, 1281 pesan
+  0 bytes. Solo están los 400 clips que elige la semilla 42 (300 train, 100
+  val), así que entrenamiento y test usan clips reales. Cualquier script que
+  recorra todo `val/` tiene que saltar los vacíos.
+- **Hecho, M1–M6 (7 dic 2026).** Resultados y cifras en
+  `docs/mlops/resultados.md`. Registro: v1 `mobilenet_lstm` (64 %, desplegada),
+  v2 `mobilenet_baseline` (66 %, `git_sucio=true`).
+  - M2 `mlops/data_drift.py`: KS + PSI sobre 5 características, escenarios
+    control / cámara nocturna / baja resolución (simulados). El PSI da > 0,2
+    hasta en el control con 100 clips: decidir con KS.
+  - M3 `mlops/concept_drift.py`: DDM sobre el flujo de 100 clips de val con
+    cambio de etiqueta en el clip 50; warning en 51, drift en 79; KS no ve
+    nada en las entradas.
+  - M4 `mlops/export_model.py` (registro → `deploy/model/`), `deploy/api.Dockerfile`,
+    `deploy/ui.Dockerfile`, `deploy/docker-compose.yml`, `.dockerignore`.
+    `GET /model_info` en `api/main.py` (único cambio a la API del grupo).
+  - M5 `deploy/k8s/vigia.yaml`: namespace `vigia`, API 2 réplicas con probes,
+    UI NodePort 30080. Autorreparación probada borrando un pod.
+  - M6 `deploy/ui/index.html`: página única, muestra la versión desplegada.
+  - 17 tests en `tests/test_mlops_*.py`.
+- **Pendiente:** M7, informe de la fase MLOps y guion de defensa.
 - Los commits los hace Lorgio: el docente evalúa el historial de autoría.
