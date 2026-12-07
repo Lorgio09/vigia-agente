@@ -1,0 +1,118 @@
+# Despliegue de Vigia en Kubernetes (Docker Desktop).
+#
+# Docker Desktop comparte las imagenes locales con su Kubernetes, asi que no
+# hace falta subirlas a un registro: basta con construirlas antes.
+#   kubectl apply -f deploy/k8s/vigia.yaml
+#   kubectl -n vigia get pods
+#   abrir http://localhost:30080
+#
+# Piezas:
+#   Namespace  vigia      todo el proyecto aislado del resto del cluster
+#   Deployment vigia-api  2 replicas de la API con el modelo de MLflow
+#   Service    vigia-api  nombre estable para llegar a las replicas (interno)
+#   Deployment vigia-ui   nginx con la pagina
+#   Service    vigia-ui   NodePort 30080: la puerta de entrada desde el navegador
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vigia
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vigia-api
+  namespace: vigia
+  labels: {app: vigia-api}
+  annotations:
+    # Trazabilidad: que version del Model Registry lleva la imagen.
+    vigia/modelo: "vigia-peleas v1 (MLflow)"
+spec:
+  # 2 replicas: si una se cae o se actualiza, la otra sigue respondiendo.
+  replicas: 2
+  selector:
+    matchLabels: {app: vigia-api}
+  template:
+    metadata:
+      labels: {app: vigia-api}
+    spec:
+      containers:
+        - name: api
+          image: vigia-api:v1
+          # IfNotPresent: usa la imagen local de Docker Desktop en vez de
+          # intentar descargarla de Docker Hub (donde no existe).
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          # PyTorch con el modelo cargado ocupa ~1 GB; el limite evita que
+          # una replica se coma la memoria de todo el nodo.
+          resources:
+            requests: {cpu: "500m", memory: "1Gi"}
+            limits: {cpu: "2", memory: "2Gi"}
+          # readiness: no recibe trafico hasta que el modelo esta cargado.
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          # liveness: si deja de responder, Kubernetes reinicia el contenedor.
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 30
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vigia-api
+  namespace: vigia
+spec:
+  # ClusterIP: solo accesible dentro del cluster; afuera se entra por la UI.
+  type: ClusterIP
+  selector: {app: vigia-api}
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vigia-ui
+  namespace: vigia
+  labels: {app: vigia-ui}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: vigia-ui}
+  template:
+    metadata:
+      labels: {app: vigia-ui}
+    spec:
+      containers:
+        - name: ui
+          image: vigia-ui:v1
+          imagePullPolicy: IfNotPresent
+          env:
+            # nginx redirige /api/ a este Service (ver nginx.conf.template).
+            - name: API_URL
+              value: http://vigia-api:8000
+          ports:
+            - containerPort: 80
+          resources:
+            requests: {cpu: "50m", memory: "32Mi"}
+            limits: {cpu: "200m", memory: "128Mi"}
+          readinessProbe:
+            httpGet: {path: /, port: 80}
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vigia-ui
+  namespace: vigia
+spec:
+  # NodePort: Docker Desktop lo expone en localhost:30080.
+  type: NodePort
+  selector: {app: vigia-ui}
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080
