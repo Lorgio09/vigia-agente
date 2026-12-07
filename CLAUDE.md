@@ -197,6 +197,13 @@ un agente de IA que usa la API de Vigía como herramienta.
   `approve_run` aplica la decisión humana leyendo la propuesta del registro y
   la anota como evento `decision_humana`. 7 tests en `tests/test_run_log.py`.
   `logs/` está en `.gitignore`.
-- Siguiente: etapa 5, `POST /agent` y `POST /agent/{run_id}/decision` en la
-  API, y la pestaña "Asistente" en la web; luego pruebas e informe.
+- Hecho: etapa 5, web. `agent/server.py` es un servicio aparte (puerto 8001:
+  `uvicorn agent.server:app --port 8001`) con `POST /agent`,
+  `GET /agent/runs/{id}` y `POST /agent/runs/{id}/decision`; llama a la API
+  de Vigía (8000) por HTTP, así el caso 5 se prueba apagando solo la API.
+  8 tests en `tests/test_agent_server.py`. Frontend: pestaña
+  `tabs/AsistenteTab.vue`, `composables/useAgent.js`, `lib/agent.js` (con
+  `agent.test.js`) y `AGENT_URL` en `config.js`. `api/` no se tocó.
+- Siguiente: etapa 6, correr los 5 casos de prueba desde la web y copiar sus
+  registros a `docs/agente/pruebas/`; luego informe y defensa.
 - Los commits los hace Lorgio: el docente evalúa el historial de autoría.
