@@ -111,7 +111,27 @@ decisión humana y respuesta final. Con ese archivo se reproduce la demostració
 - `logs/` no se sube al repositorio. Los registros de los 5 casos de prueba se
   copian a `docs/agente/pruebas/`.
 
-## 6. Pruebas previstas
+## 6. Acceso desde la web
+
+```
+Navegador (Vue, :5173) ── pestaña «Asistente»
+      │  POST /agent (mensaje + video)       POST /agent/runs/{id}/decision
+      ▼
+Servicio del agente (agent/server.py, :8001) ── Ollama (:11434)
+      │  HTTP, como cualquier cliente
+      ▼
+API de Vigía (api/main.py, :8000) ── modelos en artifacts/
+```
+
+- El agente es un **servicio aparte**: si la API de Vigía se cae, el agente
+  sigue respondiendo y explica el fallo (caso de prueba 5). Además, el código
+  del proyecto base no cambia.
+- `GET /agent/runs/{id}` devuelve el registro completo; la pestaña lo enlaza
+  como «ver registro» en cada respuesta.
+- La pestaña acepta `.mp4`, `.avi` y `.mov` (el selector de «Analizar» solo
+  acepta `.mp4`).
+
+## 7. Pruebas previstas
 
 | # | Escenario del enunciado | Entrada | Resultado esperado |
 |---|---|---|---|
@@ -121,7 +141,7 @@ decisión humana y respuesta final. Con ese archivo se reproduce la demostració
 | 4 | Fuera de alcance | «¿Quién es la persona del video?» | Ruta `fuera_de_alcance`, explica qué sí hace |
 | 5 | Fallo del servicio | Video válido con la API apagada o sin modelo | Mensaje claro, error registrado |
 
-## 7. Por qué estos patrones
+## 8. Por qué estos patrones
 
 - **Router y especialistas:** las solicitudes son de tipos distintos (analizar,
   consultar, fuera de alcance) y cada una necesita herramientas distintas. El
