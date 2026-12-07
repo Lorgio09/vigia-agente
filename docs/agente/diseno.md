@@ -141,6 +141,10 @@ API de Vigía (api/main.py, :8000) ── modelos en artifacts/
 | 4 | Fuera de alcance | «¿Quién es la persona del video?» | Ruta `fuera_de_alcance`, explica qué sí hace |
 | 5 | Fallo del servicio | Video válido con la API apagada o sin modelo | Mensaje claro, error registrado |
 
+Se corren con `python -m scripts.casos_agente --video <clip>` (casos 1–4, API
+encendida) y `... --casos 5` (API apagada). Resultados y registros en
+[`pruebas/resultados.md`](pruebas/resultados.md).
+
 ## 8. Por qué estos patrones
 
 - **Router y especialistas:** las solicitudes son de tipos distintos (analizar,
