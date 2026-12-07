@@ -59,7 +59,7 @@ def make_agent(llm: ScriptedLLM, handler, tmp_path: Path) -> tuple[ReviewAgent, 
         client = httpx.Client(base_url="http://vigia", transport=httpx.MockTransport(recording))
         return VigiaTools(client=client, incidents_path=tmp_path / "incidentes.jsonl")
 
-    return ReviewAgent(llm, tools_factory=factory), calls
+    return ReviewAgent(llm, tools_factory=factory, runs_dir=tmp_path / "runs"), calls
 
 
 def route(name: str) -> dict:

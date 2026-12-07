@@ -10,18 +10,22 @@ Flujo de una solicitud (ver docs/agente/diseno.md, seccion 2):
    la ejecucion termina en "esperando_aprobacion" y el incidente solo se
    registra cuando una persona llama a resolve_approval.
 
-Cada paso queda en `eventos`, que la etapa de registro guarda en disco.
+Cada paso queda en `eventos` y la ejecucion completa se guarda en
+logs/runs/<run_id>.json (agent/run_log.py).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Callable
 
 from agent.llm import ChatModel, LLMError
+from agent.run_log import RUNS_DIR, load_run, save_run
 from agent.tools import (MAX_TOOL_CALLS, ToolError, VigiaTools, _validate_video,
                          dispatch)
 
@@ -119,7 +123,9 @@ class AgentResult:
 
     Attributes:
         run_id: identificador de la ejecucion (nombre del archivo de registro).
-        estado: respondido, pedir_info, esperando_aprobacion o error.
+        llm: modelo de lenguaje usado, para reproducir la ejecucion.
+        estado: respondido, pedir_info, esperando_aprobacion o error; despues
+            de la decision humana, registrado o rechazado.
         ruta: ruta elegida por el router, o None si no se llego a elegir.
         mensaje: texto para el usuario.
         datos: resultados de las herramientas, tal como los devolvieron.
@@ -128,6 +134,7 @@ class AgentResult:
     """
 
     run_id: str
+    llm: str = ""
     estado: str = "error"
     ruta: str | None = None
     mensaje: str = ""
@@ -136,18 +143,42 @@ class AgentResult:
     eventos: list[dict] = field(default_factory=list)
 
     def log(self, tipo: str, **data: Any) -> None:
-        """Agrega un evento con la hora, en UTC para que los registros se comparen."""
-        self.eventos.append({"t": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
-                             "tipo": tipo, **data})
+        """Agrega un evento con la hora (ver make_event)."""
+        self.eventos.append(make_event(tipo, **data))
 
     def to_dict(self) -> dict:
         """Convierte el resultado a dict serializable en JSON."""
         return asdict(self)
 
 
+def make_event(tipo: str, **data: Any) -> dict:
+    """Crea un evento del registro, con la hora en UTC para comparar registros."""
+    return {"t": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+            "tipo": tipo, **data}
+
+
 def new_run_id() -> str:
     """Genera un id con fecha y un sufijo aleatorio: ordenable y sin colisiones."""
     return datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
+
+
+def describe_video(video_path: str | None) -> dict | None:
+    """Identifica el video para el registro sin guardar su ruta completa.
+
+    La ruta puede incluir el nombre de usuario de la maquina; el nombre del
+    archivo y su SHA-256 bastan para saber que video se analizo y para
+    comprobar que una nueva prueba usa exactamente el mismo.
+    """
+    if not video_path:
+        return None
+    path = Path(video_path)
+    if not path.is_file():
+        return {"nombre": path.name, "existe": False}
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return {"nombre": path.name, "bytes": path.stat().st_size, "sha256": digest.hexdigest()}
 
 
 def validate_route(data: Any) -> dict:
@@ -215,19 +246,22 @@ class ReviewAgent:
     """Agente con un router y dos especialistas sobre la API de Vigia."""
 
     def __init__(self, llm: ChatModel,
-                 tools_factory: Callable[[], VigiaTools] = VigiaTools) -> None:
-        """Guarda el LLM y la forma de crear las herramientas.
+                 tools_factory: Callable[[], VigiaTools] = VigiaTools,
+                 runs_dir: Path = RUNS_DIR) -> None:
+        """Guarda el LLM, la forma de crear las herramientas y donde registrar.
 
         Args:
             llm: modelo que decide (OllamaChat o uno falso en los tests).
             tools_factory: crea un VigiaTools nuevo por solicitud, asi el
                 contador de llamadas empieza en cero cada vez.
+            runs_dir: carpeta de los registros de ejecucion.
         """
         self.llm = llm
         self.tools_factory = tools_factory
+        self.runs_dir = runs_dir
 
     def run(self, message: str, video_path: str | None = None) -> AgentResult:
-        """Atiende una solicitud del usuario de principio a fin.
+        """Atiende una solicitud del usuario y guarda su registro.
 
         Args:
             message: texto del usuario.
@@ -236,9 +270,19 @@ class ReviewAgent:
         Returns:
             El resultado con estado, mensaje, datos y eventos.
         """
-        result = AgentResult(run_id=new_run_id())
+        result = AgentResult(run_id=new_run_id(),
+                             llm=getattr(self.llm, "model", type(self.llm).__name__))
+        # Se guarda pase lo que pase, tambien si termino en error: los
+        # errores son justamente lo que hay que poder revisar despues.
+        self._run(result, message, video_path)
+        save_run(result.to_dict(), self.runs_dir)
+        return result
+
+    def _run(self, result: AgentResult, message: str,
+             video_path: str | None) -> AgentResult:
+        """Valida, enruta y delega en el especialista (ver docstring del modulo)."""
         message = (message or "").strip()
-        result.log("entrada", mensaje=message, video=bool(video_path))
+        result.log("entrada", mensaje=message, video=describe_video(video_path))
 
         # 1. Validacion: lo que no cumple no llega ni al LLM ni a la API.
         error = self._validate_input(message, video_path)
@@ -447,3 +491,48 @@ def resolve_approval(proposal: dict, decision: str, tools: VigiaTools,
         return {"estado": "registrado", "incidente": incident,
                 "mensaje": "Incidente registrado."}
     raise ToolError("entrada_invalida", "La decisión debe ser aprobar, corregir o rechazar.")
+
+
+def approve_run(run_id: str, decision: str, tools: VigiaTools,
+                segments: list[dict] | None = None, note: str = "",
+                runs_dir: Path = RUNS_DIR) -> dict:
+    """Aplica la decision humana a una ejecucion guardada y actualiza su registro.
+
+    La propuesta se lee del registro, no la envia el cliente: asi nadie puede
+    registrar tramos distintos a los que detecto el agente o corrigio la
+    persona. Una ejecucion ya aprobada o rechazada no se puede decidir de nuevo.
+
+    Args:
+        run_id: ejecucion que quedo en esperando_aprobacion.
+        decision: aprobar, corregir o rechazar.
+        tools: herramientas con las que se registra el incidente.
+        segments: tramos corregidos (solo con corregir).
+        note: comentario de la persona.
+        runs_dir: carpeta de los registros.
+
+    Returns:
+        El resultado de resolve_approval.
+
+    Raises:
+        ToolError: si la ejecucion no existe, no espera aprobacion o la
+            decision no es valida (el intento fallido tambien se registra).
+    """
+    record = load_run(run_id, runs_dir)
+    if record.get("estado") != "esperando_aprobacion":
+        raise ToolError("entrada_invalida",
+                        "Esta ejecución no tiene un incidente pendiente de aprobación.")
+    event = {"decision": decision, "nota": note, "tramos_corregidos": segments}
+    try:
+        outcome = resolve_approval(record["propuesta"], decision, tools, segments, note)
+    except ToolError as exc:
+        record["eventos"].append(make_event("decision_humana", **event, error=exc.kind,
+                                            detalle=exc.user_message))
+        save_run(record, runs_dir)
+        raise
+    record["eventos"].append(make_event("decision_humana", **event, estado=outcome["estado"]))
+    record["estado"] = outcome["estado"]
+    record["propuesta"] = outcome.get("propuesta", record["propuesta"])
+    if "incidente" in outcome:
+        record["incidente"] = outcome["incidente"]
+    save_run(record, runs_dir)
+    return outcome
