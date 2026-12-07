@@ -61,7 +61,7 @@ Especialista de análisis
         └─ sí ──► Patrón 9 · Human in the loop
                     PAUSA: «¿registro este incidente?»
                       ├─ aprobar  ──► registrar_incidente
-                      ├─ corregir ──► cambiar tramos o umbral y volver a mostrar
+                      ├─ corregir ──► editar los tramos y volver a mostrar
                       └─ rechazar ──► no se registra; queda en el log
 Especialista de consultas
   └─ herramienta consultar_metricas / listar_modos ──► RESPONDER
@@ -70,6 +70,10 @@ Especialista de consultas
 **Decisión durante la ejecución.** En cada paso el LLM elige una de tres
 acciones: `pedir_info`, `ejecutar` (una herramienta permitida) o `responder`.
 El código valida esa elección antes de ejecutarla.
+
+**Elección del modo.** Si el mensaje no dice qué tipo de hecho buscar, se usa
+`peleas` (el modo principal). Si habla de robo o asalto sin decir si fue dentro
+de un local o en la calle, el agente pregunta (`pedir_info`).
 
 ## 3. Herramientas
 
