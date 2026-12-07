@@ -261,5 +261,10 @@ y se entrena en CPU con un subconjunto.
     UI NodePort 30080. Autorreparación probada borrando un pod.
   - M6 `deploy/ui/index.html`: página única, muestra la versión desplegada.
   - 17 tests en `tests/test_mlops_*.py`.
-- **Pendiente:** M7, informe de la fase MLOps y guion de defensa.
+- **Hecho, M7:** `docs/mlops/informe.md` (pedido → implementación, diagrama,
+  trazabilidad, drifts, despliegue, reproducción, limitaciones, uso de IA),
+  sección MLOps en `README.md` y guion fuera del repo
+  (`../Guion_defensa_mlops.md`).
+- **Para la demo:** Docker Desktop encendido, `kubectl -n vigia get pods`,
+  `mlflow ui --backend-store-uri sqlite:///mlflow.db`, UI en localhost:30080.
 - Los commits los hace Lorgio: el docente evalúa el historial de autoría.
