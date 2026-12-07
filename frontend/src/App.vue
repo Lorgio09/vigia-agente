@@ -6,12 +6,13 @@ import LoteTab from './tabs/LoteTab.vue'
 import MetricasTab from './tabs/MetricasTab.vue'
 import DatosTab from './tabs/DatosTab.vue'
 import HistorialTab from './tabs/HistorialTab.vue'
+import AsistenteTab from './tabs/AsistenteTab.vue'
 import { useApi } from './composables/useApi.js'
 import './vigia.css'
 
 const tabs = [
   ['analizar', 'Analizar'], ['lote', 'Lote'], ['metricas', 'Métricas'],
-  ['datos', 'Datos'], ['historial', 'Historial'],
+  ['datos', 'Datos'], ['historial', 'Historial'], ['asistente', 'Asistente'],
 ]
 const readView = () => window.location.hash.slice(1) || 'inicio'
 const view = ref(readView())
@@ -61,6 +62,7 @@ onUnmounted(() => window.removeEventListener('hashchange', navigate))
       <AnalizarTab v-show="view === 'analizar'" v-model:mode="selectedMode" :modes="modes" :model-ready="ready" :mode-detail="currentMode?.detail || ''"/>
       <LoteTab v-show="view === 'lote'" v-model:mode="selectedMode" :modes="modes" :model-ready="ready" :mode-detail="currentMode?.detail || ''"/>
       <MetricasTab v-show="view === 'metricas'"/><DatosTab v-show="view === 'datos'"/><HistorialTab v-show="view === 'historial'"/>
+      <AsistenteTab v-show="view === 'asistente'"/>
     </div>
   </main>
   <footer class="endbar"><div class="rail"><a href="#inicio" class="footer-brand">Vigía.</a><span>Inteligencia de video · UAGRM</span><a href="#historial">Historial ↗</a></div></footer>
