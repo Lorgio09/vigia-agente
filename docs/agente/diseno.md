@@ -101,6 +101,16 @@ validada, ruta elegida por el router, cada decisión del LLM (texto crudo y
 JSON validado), herramientas llamadas con sus argumentos y resultados, errores,
 decisión humana y respuesta final. Con ese archivo se reproduce la demostración.
 
+- El video se identifica por nombre, tamaño y SHA-256, no por su ruta (la ruta
+  puede incluir el usuario de la máquina). El hash permite comprobar que una
+  nueva prueba usa exactamente el mismo archivo.
+- El registro guarda también el estado entre la pausa y la aprobación: la web
+  solo envía el `run_id` y la decisión, y la propuesta se lee del archivo. Así
+  el cliente no puede cambiar los tramos que se registran, y una ejecución ya
+  decidida no se puede aprobar dos veces.
+- `logs/` no se sube al repositorio. Los registros de los 5 casos de prueba se
+  copian a `docs/agente/pruebas/`.
+
 ## 6. Pruebas previstas
 
 | # | Escenario del enunciado | Entrada | Resultado esperado |
