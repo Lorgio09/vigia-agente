@@ -5,7 +5,7 @@
 // cuando el agente propone registrar un incidente (patrón Human in the loop).
 import { computed, ref } from 'vue'
 import { useAgent } from '../composables/useAgent.js'
-import { ESTADOS, RUTAS, formatSegments, parseSegments } from '../lib/agent.js'
+import { ESTADOS, RUTAS, describeSteps, formatSegments, parseSegments } from '../lib/agent.js'
 
 const MAX_CHARS = 500
 // Ejemplos de los casos de prueba del diseño, para probar rápido en la demo.
@@ -22,7 +22,8 @@ const file = ref(null)
 const fileInput = ref(null)
 const loading = ref(false)
 const error = ref('')
-// Cada entrada: { role: 'user' | 'agent', text, file?, estado?, ruta?, runId? }
+// Cada entrada: { role: 'user' | 'agent', text, file?, estado?, ruta?, runId?,
+// steps?, stepsError? }. steps se llena al pulsar «ver pasos».
 const history = ref([])
 // Incidente pendiente: { runId, propuesta }. Solo hay uno a la vez.
 const pending = ref(null)
@@ -65,6 +66,22 @@ async function send() {
     error.value = cause.message
   } finally {
     loading.value = false
+  }
+}
+
+// Muestra u oculta los pasos de una ejecución. Se piden al servidor cada vez
+// que se abren, así incluyen la decisión humana si se aprobó después.
+async function toggleSteps(entry) {
+  if (entry.steps) {
+    entry.steps = null
+    return
+  }
+  entry.stepsError = ''
+  try {
+    const run = await agent.getRun(entry.runId)
+    entry.steps = describeSteps(run.eventos)
+  } catch (cause) {
+    entry.stepsError = cause.message
   }
 }
 
@@ -119,9 +136,20 @@ async function decide(decision) {
         <p v-if="entry.role === 'agent'" class="meta">
           <span class="state" :class="entry.estado">{{ ESTADOS[entry.estado] ?? entry.estado }}</span>
           <span v-if="entry.ruta"> · {{ RUTAS[entry.ruta] ?? entry.ruta }}</span>
-          <a v-if="entry.runId" :href="agent.runUrl(entry.runId)" target="_blank" rel="noopener"> · ver registro</a>
+          <template v-if="entry.runId">
+            · <button type="button" class="link" @click="toggleSteps(entry)">{{ entry.steps ? 'ocultar pasos' : 'ver pasos' }}</button>
+            · <a :href="agent.runUrl(entry.runId)" target="_blank" rel="noopener">JSON</a>
+          </template>
         </p>
         <p class="text">{{ entry.text }}</p>
+        <ol v-if="entry.steps" class="steps" aria-label="Pasos del agente">
+          <li v-for="(step, i) in entry.steps" :key="i" :class="step.tipo">
+            <span class="step-time">{{ step.hora }}</span>
+            <strong>{{ step.titulo }}</strong>
+            <span>{{ step.detalle }}</span>
+          </li>
+        </ol>
+        <p v-if="entry.stepsError" class="error" role="alert">{{ entry.stepsError }}</p>
         <p v-if="entry.file" class="meta">📎 {{ entry.file }}</p>
       </div>
       <div v-if="loading" class="loading-line" role="status"><span class="spinner" /> El asistente está trabajando… (puede tardar hasta un minuto)</div>
@@ -201,4 +229,10 @@ textarea { width: 100%; resize: vertical; }
 .examples { margin: 0 0 10px; }
 .chip { font-size: .8rem; padding: 4px 10px; border-radius: 999px; }
 .counter { margin-left: auto; }
+.meta .link { font-size: inherit; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; text-decoration: underline; }
+.steps { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--border); display: grid; gap: 4px; font-size: .85rem; }
+.steps li { display: grid; grid-template-columns: 70px 120px 1fr; gap: 8px; }
+.step-time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.steps .router strong, .steps .decision_humana strong { color: var(--accent); }
+.steps .error strong { color: var(--danger); }
 </style>
