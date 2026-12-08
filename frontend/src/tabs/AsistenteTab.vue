@@ -138,7 +138,6 @@ async function decide(decision) {
           <span v-if="entry.ruta"> · {{ RUTAS[entry.ruta] ?? entry.ruta }}</span>
           <template v-if="entry.runId">
             · <button type="button" class="link" @click="toggleSteps(entry)">{{ entry.steps ? 'ocultar pasos' : 'ver pasos' }}</button>
-            · <a :href="agent.runUrl(entry.runId)" target="_blank" rel="noopener">JSON</a>
           </template>
         </p>
         <p class="text">{{ entry.text }}</p>
