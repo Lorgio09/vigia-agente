@@ -36,7 +36,9 @@ export function useAgent() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }),
-    // Enlace al registro completo, para mostrar cada paso del agente.
+    // Registro guardado de una ejecución; la pestaña lo usa para listar los pasos.
+    getRun: runId => request(`/agent/runs/${encodeURIComponent(runId)}`),
+    // Enlace al registro completo en JSON.
     runUrl: runId => `${AGENT_URL}/agent/runs/${encodeURIComponent(runId)}`,
   }
 }

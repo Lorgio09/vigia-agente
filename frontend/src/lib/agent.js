@@ -35,6 +35,67 @@ export function parseSegments(text) {
   })
 }
 
+// Qué hace cada acción que el LLM puede elegir (DECISION_SCHEMA en agent.py).
+const ACCIONES = {
+  ejecutar: 'ejecutar una herramienta',
+  responder: 'responder',
+  pedir_info: 'pedir información',
+}
+
+// Cómo se nombra la decisión humana en la lista de pasos.
+const DECISIONES = { aprobar: 'Aprobado', corregir: 'Tramos corregidos', rechazar: 'Rechazado' }
+
+// Hora local HH:MM:SS a partir del ISO en UTC que guarda el registro.
+function clock(iso) {
+  const date = new Date(iso)
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleTimeString('es-BO', { hour12: false })
+}
+
+// Resume el resultado de una herramienta en una línea. Para analizar_video
+// muestra el veredicto y cuántos tramos marcó; para las demás basta saber
+// que respondió (el detalle completo sigue en el JSON del registro).
+function toolSummary(event) {
+  if (event.error) return `${event.nombre} falló: ${event.detalle ?? event.error}`
+  const output = event.resultado
+  if (output && output.veredicto) {
+    const marked = output.tramos_sospechosos?.length ?? 0
+    return `${event.nombre} → ${output.veredicto}, ${marked} de ${output.tramos_analizados} tramos sobre el umbral`
+  }
+  return `${event.nombre} → respondió`
+}
+
+// Convierte los eventos del registro (agent/run_log.py) en pasos legibles
+// para mostrarlos en el chat. Así la demo enseña la ruta, cada decisión del
+// LLM, la herramienta y la aprobación humana sin abrir el JSON crudo.
+// Devuelve [{ tipo, hora, titulo, detalle }]; ignora eventos desconocidos.
+export function describeSteps(eventos) {
+  const steps = []
+  for (const event of eventos ?? []) {
+    const hora = clock(event.t)
+    const add = (titulo, detalle) => steps.push({ tipo: event.tipo, hora, titulo, detalle })
+    if (event.tipo === 'entrada') {
+      add('Pedido', event.video ? `«${event.mensaje}» con el video ${event.video.nombre}` : `«${event.mensaje}»`)
+    } else if (event.tipo === 'router') {
+      if (event.validado) add('Router', `elige la ruta «${RUTAS[event.validado.ruta] ?? event.validado.ruta}»`)
+      else add('Router', 'respuesta no válida del LLM, se reintenta')
+    } else if (event.tipo === 'decision') {
+      const accion = event.validado?.accion
+      if (accion) add('Especialista', `el LLM decide ${ACCIONES[accion] ?? accion}`)
+      else add('Especialista', 'respuesta no válida del LLM, se reintenta')
+    } else if (event.tipo === 'herramienta') {
+      add('Herramienta', toolSummary(event))
+    } else if (event.tipo === 'error') {
+      add('Error', event.detalle ?? event.tipo_error ?? 'error del asistente')
+    } else if (event.tipo === 'respuesta') {
+      add('Respuesta', ESTADOS[event.estado] ?? event.estado)
+    } else if (event.tipo === 'decision_humana') {
+      const texto = DECISIONES[event.decision] ?? event.decision
+      add('Decisión humana', event.error ? `${texto}: no se pudo aplicar (${event.error})` : texto)
+    }
+  }
+  return steps
+}
+
 // Lo inverso: muestra los tramos propuestos en el campo de corrección.
 export function formatSegments(tramos) {
   return (tramos ?? []).map(t => `${t.inicio_s}-${t.fin_s}`).join(', ')
