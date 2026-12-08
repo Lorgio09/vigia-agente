@@ -33,7 +33,6 @@
 
   <form id="form" class="card">
     <p><input id="file" type="file" accept=".mp4,.avi,.mov" required></p>
-    <p><label>Umbral: <input id="threshold" type="number" min="0" max="1" step="0.05" value="0.5"></label></p>
     <button id="send" type="submit">Analizar</button>
     <p id="status" class="muted"></p>
   </form>
@@ -58,14 +57,14 @@ async function loadModelInfo() {
   }
 }
 
-// Envía el video a POST /predict y dibuja el resultado.
+// Envía el video a POST /predict y dibuja el resultado. No se manda umbral:
+// la API usa el suyo por defecto (0,5), así el usuario solo sube el video.
 async function analyze(event) {
   event.preventDefault()
   const send = document.getElementById('send')
   const status = document.getElementById('status')
   const body = new FormData()
   body.append('file', document.getElementById('file').files[0])
-  body.append('threshold', document.getElementById('threshold').value)
   send.disabled = true
   status.textContent = 'Analizando…'
   status.className = 'muted'
@@ -93,7 +92,7 @@ function show(data) {
   const result = document.getElementById('result')
   result.innerHTML = `
     <div class="verdict ${data.verdict}">${data.verdict === 'suspicious' ? 'SOSPECHOSO' : 'NORMAL'}</div>
-    <p class="muted">Confianza ${(data.confidence * 100).toFixed(1)} % · umbral ${data.threshold} · ${data.video_duration} s · modelo ${data.model}</p>
+    <p class="muted">Confianza ${(data.confidence * 100).toFixed(1)} % ·${data.video_duration} s · modelo ${data.model}</p>
     <table><thead><tr><th>Tramo</th><th>Probabilidad de pelea</th><th></th></tr></thead><tbody>${rows}</tbody></table>
     <p class="muted">Es una sugerencia para revisar la grabación, no una prueba.</p>`
   result.hidden = false
