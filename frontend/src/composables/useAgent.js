@@ -38,7 +38,5 @@ export function useAgent() {
     }),
     // Registro guardado de una ejecución; la pestaña lo usa para listar los pasos.
     getRun: runId => request(`/agent/runs/${encodeURIComponent(runId)}`),
-    // Enlace al registro completo en JSON.
-    runUrl: runId => `${AGENT_URL}/agent/runs/${encodeURIComponent(runId)}`,
   }
 }
