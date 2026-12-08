@@ -222,13 +222,18 @@ un agente de IA que usa la API de Vigía como herramienta.
 - Hecho: etapa 8, guion de la defensa y preguntas probables, fuera del repo
   (`../Guion_defensa_agente.md`): es material de estudio, no se entrega.
 
-### Fase MLOps (pedido del docente, 7 dic 2026)
+### Fase MLOps (pedido del docente en clase, complemento)
 
-El docente pidió: entrenamiento del modelo, despliegue con Docker y
+**Qué es la entrega formal:** el enunciado escrito
+(`../Enunciado_Parcial_Final_Agente_IA_Actualizado.pdf`, 5 dic 2026) pide el
+**agente**, y la defensa dura como máximo 2 minutos con preguntas. Se defiende
+el agente; MLOps es un complemento por si el docente pregunta.
+
+En clase el docente pidió: entrenamiento del modelo, despliegue con Docker y
 Kubernetes, trazabilidad en MLflow, un ejemplo de data drift y uno de concept
 drift, y consumo con una UI sencilla. Decisiones de Lorgio: va en este fork
-(rama `feat/mlops`, sale de `feat/agente-diseno`), el agente queda como extra
-y se entrena en CPU con un subconjunto.
+(rama `feat/mlops`, sale de `feat/agente-diseno`) y se entrena en CPU con un
+subconjunto.
 
 - **Datos:** copia parcial de RWF-2000 de Ariany en
   `../Security/data/raw/rwf2000_ariany` (1348 clips de train, 333 de val).

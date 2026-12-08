@@ -1,7 +1,13 @@
 # Informe: fase MLOps de Vigía
 
-**Proyecto final individual.** Lorgio (P2), Tópicos y Programación Avanzada,
-UAGRM, semestre II-2026. Repositorio `Lorgio09/vigia-agente`, rama `feat/mlops`.
+**Complemento del proyecto final individual.** Lorgio (P2), Tópicos y
+Programación Avanzada, UAGRM, semestre II-2026. Repositorio
+`Lorgio09/vigia-agente`, rama `feat/mlops`.
+
+La entrega formal del proyecto final es el **agente**, según el enunciado
+escrito; su informe es [`docs/agente/informe.md`](../agente/informe.md). Esta
+fase responde a lo que el docente pidió en clase y se presenta como
+complemento.
 
 ## 1. Qué se pidió y dónde está
 
@@ -15,9 +21,9 @@ UAGRM, semestre II-2026. Repositorio `Lorgio09/vigia-agente`, rama `feat/mlops`.
 | Despliegue con Kubernetes | `deploy/k8s/vigia.yaml` | `kubectl -n vigia get pods`, sección 6 |
 | Consumo con una UI sencilla | `deploy/ui/index.html` (una página) | http://localhost:30080 |
 
-Las cifras completas están en [`resultados.md`](resultados.md). El agente de
-la entrega anterior (`agent/`, [`docs/agente/`](../agente/informe.md)) sigue en
-el repositorio como trabajo adicional; esta fase no depende de él.
+Las cifras completas están en [`resultados.md`](resultados.md). Esta fase no
+depende del agente (`agent/`): usa la misma API de Vigía, pero entrenada,
+registrada y desplegada por su cuenta.
 
 ## 2. Arquitectura
 
@@ -160,8 +166,7 @@ kubectl apply -f deploy/k8s/vigia.yaml                    # http://localhost:300
 - **Claude Code (Claude Opus 5.5, Anthropic)** se usó como asistente de
   programación en esta fase. Redactó la mayor parte de `mlops/`, `deploy/`,
   los tests y los borradores de este informe.
-- **Decisiones mías:** hacerlo en mi fork, conservar el agente como extra,
-  entrenar en CPU con el subconjunto, desplegar la versión 1 y qué entra en
+- **Decisiones mías:** hacerlo en mi fork, entrenar en CPU con el subconjunto, desplegar la versión 1 y qué entra en
   cada commit. Cada commit lo hice yo.
 - **Verificación:** todas las cifras de este informe se midieron en mi máquina
   y están registradas en MLflow o en `docs/mlops/`.

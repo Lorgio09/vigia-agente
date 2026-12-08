@@ -8,7 +8,13 @@ actividad normal.
 ## Proyecto final individual: agente de revisión de grabaciones
 
 Este repositorio es el **fork individual de Lorgio (P2)**. Tiene dos partes:
-el agente (esta sección) y la fase MLOps (sección siguiente). Sobre Vigía agrega un
+
+- **Entrega formal: el agente** (esta sección), según el enunciado del
+  proyecto final.
+- **Complemento: la fase MLOps** (sección siguiente), que el docente pidió en
+  clase.
+
+Sobre Vigía agrega un
 agente de IA: un LLM local decide si pedir información, llamar a la API de
 Vigía o responder, y pide aprobación humana antes de registrar un incidente.
 
